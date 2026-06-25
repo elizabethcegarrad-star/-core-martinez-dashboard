@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CORE · Martinez 1918 · Dashboard de Obra</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<style>
+/* ════════════════════════════════════════════
+   CORE BRAND TOKENS
+════════════════════════════════════════════ */
+:root {
+  --or:    #FF5C33;
+  --or-dk: #E04520;
+  --dk:    #333333;
+  --mid:   #474747;
+  --st:    #9DA5A8;
+  --lt:    #C9D1D3;
+  --bg:    #F0F1F2;
+  --card:  #FFFFFF;
+  --ok:    #2EA87A;
+  --warn:  #E8A020;
+  --err:   #D04040;
+  --r:     4px;
+  --sh:    0 1px 4px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.05);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:13px}
+body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--dk);-webkit-font-smoothing:antialiased}
+
+/* ── HEADER ── */
+.hdr{background:var(--dk);height:56px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 1.5rem;position:sticky;top:0;z-index:200;
+  border-bottom:3px solid var(--or)}
+.hbrand{display:flex;align-items:center;gap:14px}
+.hlogo{font-weight:700;font-size:20px;letter-spacing:6px;color:#fff}
+.hdiv{width:1px;height:20px;background:var(--mid)}
+.hproj{color:var(--st);font-size:11px;letter-spacing:.06em;text-transform:uppercase;line-height:1.3}
+.hproj strong{display:block;color:#fff;font-size:12px;font-weight:500;letter-spacing:.03em;text-transform:none}
+.hright{display:flex;align-items:center;gap:8px}
+.pill{padding:4px 10px;border-radius:2px;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.p-or{background:var(--or);color:#fff}
+.p-gh{background:rgba(255,255,255,.08);color:var(--st);border:1px solid var(--mid)}
+
+/* ── MAIN ── */
+.main{max-width:1440px;margin:0 auto;padding:1.2rem 1.5rem}
+
+/* ── DATOS BAR ── */
+.data-bar{background:var(--card);border:1px solid var(--lt);border-radius:var(--r);
+  padding:.8rem 1.2rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+  margin-bottom:1rem;box-shadow:var(--sh)}
+.data-bar label{font-size:10px;font-weight:700;color:var(--st);text-transform:uppercase;
+  letter-spacing:.05em;display:block;margin-bottom:3px}
+.data-bar input[type=number]{border:1px solid var(--lt);border-radius:var(--r);
+  padding:6px 10px;font-size:11px;font-family:inherit;color:var(--dk);
+  background:var(--bg);outline:none;width:90px;transition:border .15s}
+.data-bar input:focus{border-color:var(--or)}
+.dsep{width:1px;height:32px;background:var(--lt)}
+.btn{display:flex;align-items:center;gap:5px;padding:7px 16px;border-radius:var(--r);
+  border:none;cursor:pointer;font-family:inherit;font-size:11px;font-weight:700;
+  letter-spacing:.04em;text-transform:uppercase;transition:all .15s;white-space:nowrap}
+.btn-or{background:var(--or);color:#fff}
+.btn-or:hover{background:var(--or-dk)}
+.btn-gh{background:var(--bg);color:var(--mid);border:1px solid var(--lt)}
+.btn-gh:hover{border-color:var(--st)}
+.data-info{font-size:11px;color:var(--st)}
+.data-info strong{color:var(--ok)}
+
+/* ── HERO ── */
+.hero{background:var(--dk);border-radius:var(--r);padding:1.4rem 1.8rem;
+  display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;
+  gap:2rem;margin-bottom:1rem;position:relative;overflow:hidden;box-shadow:var(--sh)}
+.hero::after{content:'';position:absolute;right:0;top:0;bottom:0;width:4px;background:var(--or)}
+.hpct .big{font-size:52px;font-weight:700;color:var(--or);line-height:1;letter-spacing:-1px}
+.hpct .lbl{font-size:10px;font-weight:700;color:var(--st);letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+.hbar-lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--st);margin-bottom:6px}
+.hbar-lbl .v{color:#fff;font-weight:700}
+.hbar-track{height:10px;background:var(--mid);border-radius:2px;overflow:hidden}
+.hbar-fill{height:100%;background:var(--or);border-radius:2px;transition:width 1.4s cubic-bezier(.4,0,.2,1);position:relative}
+.hbar-teo{position:absolute;top:-3px;height:16px;width:2px;background:var(--lt);border-radius:1px}
+.hfechas{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
+.hf{background:rgba(255,255,255,.06);border:1px solid var(--mid);border-radius:var(--r);
+  padding:4px 10px;font-size:10px;color:var(--st)}
+.hf strong{color:#fff;margin-right:4px}
+.hstat .hv{font-size:22px;font-weight:700;color:#fff;line-height:1}
+.hstat .hl{font-size:10px;color:var(--st);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+
+/* ── KPIs ── */
+.kgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:.8rem;margin-bottom:1rem}
+.kpi{background:var(--card);border-radius:var(--r);padding:1rem 1.2rem;
+  border:1px solid var(--lt);box-shadow:var(--sh);position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.k-or::before{background:var(--or)}
+.k-ok::before{background:var(--ok)}
+.k-warn::before{background:var(--warn)}
+.k-st::before{background:var(--st)}
+.klbl{font-size:10px;font-weight:700;color:var(--st);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.kval{font-size:21px;font-weight:700;color:var(--dk);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.ksub{font-size:10px;color:var(--st);margin-top:4px}
+
+/* ── LAYOUT ── */
+.r2-1{display:grid;grid-template-columns:2.2fr 1fr;gap:1rem;margin-bottom:1rem}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.card{background:var(--card);border-radius:var(--r);border:1px solid var(--lt);
+  box-shadow:var(--sh);padding:1.2rem 1.4rem}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem}
+.ctitle{font-size:11px;font-weight:700;color:var(--dk);text-transform:uppercase;
+  letter-spacing:.07em;display:flex;align-items:center;gap:6px}
+.ctitle::before{content:'';display:block;width:3px;height:14px;background:var(--or);border-radius:1px}
+.csub{font-size:10px;color:var(--st);margin-top:2px}
+.sel-sm{border:1px solid var(--lt);border-radius:var(--r);padding:4px 8px;
+  font-size:10px;font-family:inherit;color:var(--dk);background:var(--bg);cursor:pointer}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:.8rem}
+.li{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--st);font-weight:500}
+.ld{width:10px;height:10px;border-radius:1px}
+
+/* ── DONUT ── */
+.dwrap{position:relative;height:160px;display:flex;align-items:center;justify-content:center}
+.dctr{position:absolute;text-align:center;pointer-events:none}
+.dctr .dv{font-size:24px;font-weight:700;color:var(--dk);line-height:1}
+.dctr .dl{font-size:9px;font-weight:700;color:var(--st);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:6px 0;
+  border-bottom:1px solid var(--bg);font-size:11px}
+.srow:last-child{border-bottom:none}
+.sname{display:flex;align-items:center;gap:6px;color:var(--mid);font-weight:500}
+.sdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sval{font-weight:700;color:var(--dk);font-variant-numeric:tabular-nums}
+
+/* ── PROYECCIÓN ── */
+.pgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem;margin-bottom:1rem}
+.pctrl label{font-size:10px;font-weight:700;color:var(--st);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px}
+.pctrl input,.pctrl select{width:100%;border:1px solid var(--lt);border-radius:var(--r);
+  padding:7px 10px;font-size:12px;font-family:inherit;color:var(--dk);background:var(--bg);outline:none}
+.pctrl input:focus,.pctrl select:focus{border-color:var(--or)}
+.pres{background:var(--dk);border-radius:var(--r);padding:.9rem 1.1rem;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1rem}
+.ps{text-align:center}
+.ps .pv{font-size:17px;font-weight:700;color:#fff;line-height:1}
+.ps .pl{font-size:10px;color:var(--st);text-transform:uppercase;letter-spacing:.05em;margin-top:3px}
+
+/* ── ALERTAS ── */
+.alerts{display:flex;flex-direction:column;gap:.5rem}
+.alert{border-radius:var(--r);padding:.65rem .9rem;display:flex;
+  align-items:flex-start;gap:.5rem;font-size:11px;line-height:1.4}
+.ai{font-size:13px;flex-shrink:0;margin-top:1px}
+.alert strong{display:block;font-size:11px;font-weight:700;margin-bottom:1px}
+.a-ok  {background:rgba(46,168,122,.08);border:1px solid rgba(46,168,122,.25)}
+.a-warn{background:rgba(232,160,32,.08);border:1px solid rgba(232,160,32,.25)}
+.a-err {background:rgba(208,64,64,.08); border:1px solid rgba(208,64,64,.25)}
+.a-inf {background:rgba(157,165,168,.08);border:1px solid rgba(157,165,168,.25)}
+.msrow{display:flex;justify-content:space-between;align-items:center;
+  padding:7px 0;border-bottom:1px solid var(--bg);font-size:11px}
+.msrow:last-child{border-bottom:none}
+.msl{color:var(--st)}
+.msv{font-weight:700;color:var(--dk);font-variant-numeric:tabular-nums}
+
+/* ── TABLA ── */
+.tcontrols{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem}
+.tsearch{border:1px solid var(--lt);border-radius:var(--r);padding:6px 10px;
+  font-size:11px;font-family:inherit;color:var(--dk);background:var(--bg);
+  width:160px;outline:none;transition:border .15s}
+.tsearch:focus{border-color:var(--or)}
+.fbtn{padding:5px 12px;border-radius:var(--r);border:1px solid var(--lt);
+  background:var(--bg);color:var(--st);font-size:10px;font-weight:700;
+  font-family:inherit;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:all .12s}
+.fbtn.active,.fbtn:hover{background:var(--or);color:#fff;border-color:var(--or)}
+.twrap{overflow-x:auto;max-height:380px;overflow-y:auto}
+.twrap::-webkit-scrollbar{width:4px;height:4px}
+.twrap::-webkit-scrollbar-thumb{background:var(--lt);border-radius:2px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead th{background:var(--dk);color:var(--lt);font-size:10px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;padding:9px 10px;text-align:left;
+  position:sticky;top:0;z-index:5}
+thead th.r{text-align:right}
+thead th.c{text-align:center}
+tbody tr{border-bottom:1px solid var(--bg);transition:background .1s}
+tbody tr:hover{background:rgba(255,92,51,.04)}
+tbody tr.rcert{background:rgba(255,92,51,.05)!important}
+tbody tr.rcert:hover{background:rgba(255,92,51,.09)!important}
+td{padding:7px 10px;color:var(--mid)}
+td.r{text-align:right;font-variant-numeric:tabular-nums}
+td.c{text-align:center}
+.chip{display:inline-block;padding:2px 7px;border-radius:2px;font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.cok  {background:rgba(46,168,122,.12);color:#1D8A60}
+.cwarn{background:rgba(232,160,32,.12);color:#B07A10}
+.ccert{background:rgba(255,92,51,.12);color:var(--or)}
+.cfact{background:rgba(157,165,168,.12);color:var(--mid)}
+tfoot td{background:var(--dk);color:var(--lt);font-size:10px;font-weight:700;
+  letter-spacing:.04em;text-transform:uppercase;padding:8px 10px;position:sticky;bottom:0}
+tfoot td.r{text-align:right}
+.abar{height:3px;background:var(--bg);border-radius:1px;margin-top:3px;overflow:hidden}
+.abar-f{height:100%;background:var(--or);border-radius:1px}
+.prog-wrap{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:.8rem}
+.prog-item{flex:1;min-width:140px}
+.prog-head{display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px}
+.prog-track{height:6px;background:var(--bg);border-radius:1px;overflow:hidden}
+.prog-fill{height:100%;border-radius:1px;transition:width 1s ease}
+
+/* ── EDITOR MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;
+  display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:6px;width:100%;max-width:980px;
+  max-height:92vh;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 16px 64px rgba(0,0,0,.4)}
+.modal-hdr{background:var(--dk);padding:1rem 1.5rem;border-bottom:3px solid var(--or);
+  display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.modal-hdr .mt{color:var(--or);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.modal-hdr .ms{color:var(--st);font-size:11px;margin-top:2px}
+.modal-close{background:none;border:none;color:var(--st);font-size:20px;cursor:pointer;line-height:1;padding:4px}
+.modal-close:hover{color:#fff}
+.modal-body{flex:1;overflow-y:auto;padding:0}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--lt);display:flex;
+  gap:.6rem;align-items:center;flex-wrap:wrap;background:#fafafa;flex-shrink:0}
+
+/* tabla editable */
+.etable-wrap{overflow-x:auto;overflow-y:auto;max-height:calc(92vh - 200px)}
+.etable{width:100%;border-collapse:collapse;font-size:12px;min-width:900px}
+.etable thead th{background:var(--dk);color:var(--lt);font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.05em;padding:9px 8px;text-align:left;
+  position:sticky;top:0;z-index:5;white-space:nowrap}
+.etable thead th:first-child{width:36px;text-align:center}
+.etable tbody tr{border-bottom:1px solid #eee}
+.etable tbody tr:hover{background:#fef8f6}
+.etable tbody tr.ecert{background:#fff8f6}
+.etable td{padding:3px 4px;vertical-align:middle}
+.etable td:first-child{text-align:center;color:var(--st);font-size:10px;padding:3px 8px}
+.etable input,.etable select{
+  border:1px solid transparent;border-radius:3px;padding:5px 7px;
+  font-size:11px;font-family:inherit;color:var(--dk);background:transparent;
+  width:100%;outline:none;transition:border .12s;min-width:0}
+.etable input:focus,.etable select:focus{border-color:var(--or);background:#fff}
+.etable input.monto-input{text-align:right;font-variant-numeric:tabular-nums}
+.etable .del-btn{background:none;border:none;color:var(--lt);cursor:pointer;
+  font-size:14px;padding:2px 6px;border-radius:2px;transition:all .12s}
+.etable .del-btn:hover{color:var(--err);background:rgba(208,64,64,.08)}
+.add-row-btn{display:flex;align-items:center;gap:5px;padding:6px 14px;
+  background:var(--bg);border:1px dashed var(--lt);border-radius:var(--r);
+  color:var(--st);font-size:11px;font-weight:700;cursor:pointer;width:100%;
+  justify-content:center;transition:all .15s;font-family:inherit;text-transform:uppercase;letter-spacing:.04em}
+.add-row-btn:hover{border-color:var(--or);color:var(--or);background:rgba(255,92,51,.04)}
+.hint-box{background:#f8f9fa;border-left:3px solid var(--or);padding:.7rem 1rem;
+  font-size:11px;color:var(--mid);line-height:1.6;margin:0 1.5rem .8rem}
+.hint-box strong{color:var(--or)}
+
+footer{text-align:center;padding:1.2rem;font-size:10px;color:var(--st);
+  letter-spacing:.04em;border-top:1px solid var(--lt);margin-top:.5rem}
+footer strong{color:var(--dk)}
+
+@media(max-width:1100px){
+  .kgrid{grid-template-columns:repeat(3,1fr)}
+  .r2-1,.r2{grid-template-columns:1fr}
+  .hero{grid-template-columns:auto 1fr}
+  .hstat:last-child{display:none}
+}
+@media(max-width:640px){
+  .kgrid{grid-template-columns:repeat(2,1fr)}
+  .hero{grid-template-columns:1fr}
+}
+</style>
+/* ── EXTRA: sync indicator ── */
+.sync-bar{background:var(--or);color:#fff;display:none;align-items:center;
+  justify-content:center;gap:8px;padding:7px;font-size:11px;font-weight:500;z-index:100}
+.sync-bar.show{display:flex}
+.spin{width:13px;height:13px;border:2px solid rgba(255,255,255,.4);
+  border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--dk);color:#fff;
+  padding:.7rem 1.2rem;border-radius:var(--r);font-size:12px;font-weight:500;
+  box-shadow:0 4px 20px rgba(0,0,0,.3);z-index:999;opacity:0;
+  transition:opacity .3s ease;pointer-events:none;border-left:3px solid var(--or)}
+.toast.show{opacity:1}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hbrand">
+    <div class="hlogo">CORE</div>
+    <div class="hdiv"></div>
+    <div class="hproj">Obra · Martinez<strong>Eduardo Costa 1918 · 2026</strong></div>
+  </div>
+  <div class="hright">
+    <span class="pill p-gh" id="hcotiz">US$ 1 = $1.425</span>
+    <span class="pill p-or" id="hfecha">—</span>
+  </div>
+</header>
+
+<div class="main">
+
+<!-- DATA BAR -->
+<div class="data-bar">
+  <div>
+    <label>Cotización dólar</label>
+    <input type="number" id="cotiz" value="1425" oninput="renderAll()">
+  </div>
+  <div class="dsep"></div>
+  <button class="btn btn-or" id="sync-btn" onclick="syncSheet()">⟳ Actualizar datos</button>
+  <button class="btn btn-gh" onclick="exportCSV()">⬇ CSV</button>
+  <div style="font-size:10px;color:var(--st)">
+    Auto-refresh: cada 5 min · <span id="hdr-sync">cargando…</span>
+  </div>
+  <div class="data-info" id="data-info">Cargando…</div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hpct">
+    <div class="big" id="hpct">—</div>
+    <div class="lbl">Avance</div>
+  </div>
+  <div>
+    <div class="hbar-lbl">
+      <span>0%</span>
+      <span id="hlbl-teo" style="color:var(--st)">Teórico: —</span>
+      <span class="v" id="hlbl-real">—</span>
+      <span>100%</span>
+    </div>
+    <div class="hbar-track"><div class="hbar-fill" id="hbar" style="width:0%">
+      <div class="hbar-teo" id="hbar-teo"></div>
+    </div></div>
+    <div class="hfechas">
+      <div class="hf"><strong>11/05</strong>Inicio obra</div>
+      <div class="hf"><strong>15/07</strong>Fin programado</div>
+      <div class="hf"><strong id="hdias">—</strong> días restantes</div>
+      <div class="hf"><strong>65</strong> días de obra</div>
+    </div>
+  </div>
+  <div class="hstat"><div class="hv" id="hejec">—</div><div class="hl">Ejecutado</div></div>
+  <div class="hstat"><div class="hv" id="hsaldo" style="color:var(--st)">—</div><div class="hl">Saldo</div></div>
+</div>
+
+<!-- KPIs -->
+<div class="kgrid">
+  <div class="kpi k-or"><div class="klbl">Presupuesto total</div><div class="kval" id="kpresup">—</div><div class="ksub" id="kpresup2">—</div></div>
+  <div class="kpi k-ok"><div class="klbl">Total ejecutado</div><div class="kval" id="kejec">—</div><div class="ksub" id="kejec2">—</div></div>
+  <div class="kpi k-warn"><div class="klbl">Saldo pendiente</div><div class="kval" id="ksaldo">—</div><div class="ksub" id="ksaldo2">—</div></div>
+  <div class="kpi k-st"><div class="klbl">Desvío vs teórico</div><div class="kval" id="kdesvio">—</div><div class="ksub" id="kdesvio2">—</div></div>
+  <div class="kpi k-or"><div class="klbl">Certificados</div><div class="kval" id="kcerts">—</div><div class="ksub" id="kcerts2">—</div></div>
+</div>
+
+<!-- CURVA + DONUT -->
+<div class="r2-1">
+  <div class="card">
+    <div class="card-head">
+      <div><div class="ctitle">Curva de Avance</div><div class="csub">% acumulado real · teórico lineal · proyección</div></div>
+      <select class="sel-sm" id="curva-modo" onchange="renderCurva()">
+        <option value="pct">% de avance</option>
+        <option value="monto">Monto ($M)</option>
+      </select>
+    </div>
+    <div class="leg">
+      <div class="li"><div class="ld" style="background:var(--or)"></div>Real</div>
+      <div class="li"><div class="ld" style="background:var(--st)"></div>Teórico lineal</div>
+      <div class="li"><div class="ld" style="background:var(--ok)"></div>Proyección</div>
+    </div>
+    <div style="position:relative;height:230px"><canvas id="curvaChart"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><div class="ctitle">Por Sede</div><div class="csub">% sobre presupuesto base</div></div></div>
+    <div class="dwrap">
+      <canvas id="donutChart" style="max-height:160px"></canvas>
+      <div class="dctr"><div class="dv" id="dpct">—</div><div class="dl">Total</div></div>
+    </div>
+    <div id="sedelist" style="margin-top:.6rem"></div>
+  </div>
+</div>
+
+<!-- PROYECCIÓN + ALERTAS -->
+<div class="r2">
+  <div class="card">
+    <div class="card-head"><div><div class="ctitle">Proyección de cierre</div><div class="csub">Simulá ritmos de gasto y estimá el fin de obra</div></div></div>
+    <div class="pgrid">
+      <div class="pctrl"><label>Ritmo semanal ($)</label><input type="number" id="pritmo" value="3500000" step="100000" oninput="calcProyeccion()"></div>
+      <div class="pctrl"><label>Próx. certificado ($)</label><input type="number" id="pcert" value="5000000" step="100000" oninput="calcProyeccion()"></div>
+      <div class="pctrl"><label>Escenario</label>
+        <select id="pesc" onchange="applyEsc()">
+          <option value="custom">Personalizado</option>
+          <option value="opt">Optimista (+20%)</option>
+          <option value="base">Base (ritmo actual)</option>
+          <option value="cons">Conservador (−20%)</option>
+        </select>
+      </div>
+    </div>
+    <div class="pres">
+      <div class="ps"><div class="pv" id="pfin" style="color:var(--or)">—</div><div class="pl">Fin estimado</div></div>
+      <div class="ps"><div class="pv" id="psem">—</div><div class="pl">Semanas restantes</div></div>
+      <div class="ps"><div class="pv" id="pdelta">—</div><div class="pl">vs fin programado</div></div>
+    </div>
+    <div style="height:90px;position:relative"><canvas id="projChart"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><div class="ctitle">Estado de obra</div><div class="csub">Alertas automáticas y métricas clave</div></div></div>
+    <div class="alerts" id="alerts"></div>
+    <div id="mstats" style="margin-top:.8rem"></div>
+  </div>
+</div>
+
+<!-- TABLA PAGOS -->
+<div class="card">
+  <div class="card-head" style="flex-wrap:wrap;gap:.5rem">
+    <div><div class="ctitle">Detalle de pagos</div><div class="csub" id="tsub">—</div></div>
+    <div class="tcontrols">
+      <input class="tsearch" type="text" placeholder="🔍 Buscar…" id="tsearch" oninput="renderTabla()">
+      <button class="fbtn active" onclick="setFilter('',this)">Todos</button>
+      <button class="fbtn" onclick="setFilter('Recibo',this)">Recibos</button>
+      <button class="fbtn" onclick="setFilter('Factura',this)">Facturas</button>
+      <button class="fbtn" onclick="setFilter('cert',this)">Certificados</button>
+      <button class="btn btn-gh" style="padding:5px 12px;font-size:10px" onclick="exportCSV()">⬇ CSV</button>
+    </div>
+  </div>
+  <div class="prog-wrap" id="progsedes"></div>
+  <div class="twrap">
+    <table>
+      <thead><tr>
+        <th>#</th><th>Descripción</th><th class="c">Tipo</th>
+        <th>N° Doc</th><th>Fecha</th><th>Razón Social</th>
+        <th class="r">Monto ($)</th><th class="r">US$</th>
+        <th class="c">% Av.</th><th class="r">Acumulado</th><th class="c">Estado</th>
+      </tr></thead>
+      <tbody id="ptbody"></tbody>
+      <tfoot><tr>
+        <td colspan="6">TOTAL PAGADO</td>
+        <td class="r" id="tfmonto">—</td><td class="r" id="tfusd">—</td>
+        <td></td><td class="r" id="tfacum">—</td><td></td>
+      </tr></tfoot>
+    </table>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<footer><strong>CORE</strong> · Dashboard de Obra · Martinez Eduardo Costa 1918 · 2026 · Cotización US$ 1 = $<span id="ftcotiz">1.425</span></footer>
+
+<!-- SYNC BAR -->
+<div class="sync-bar" id="sync-bar"><div class="spin"></div><span id="sync-msg">Actualizando datos…</span></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// CONFIGURACIÓN — EDITÁ ESTOS DOS VALORES
+// ════════════════════════════════════════════════════════
+const SHEET_ID  = "1rJaziHDrVr-8jppzXrrYYiD_uFUR2Wf-lWj5J6vZmk8";
+const SHEET_TAB = "Sheet1";   // nombre exacto de la pestaña
+const AUTO_REFRESH_MIN = 5;   // actualizar cada N minutos (0 = desactivar)
+
+// ════════════════════════════════════════════════════════
+// DATOS EMBEBIDOS — fallback si no hay conexión
+// Se usan como respaldo cuando Google Sheets no responde.
+// ════════════════════════════════════════════════════════
+let PAGOS = [
+  {desc:"Adelanto certificado nro 1",  tipo:"Recibo",  ndoc:"Recibo #1",    fecha:"2026-04-27", razon:"ESTUDIO 866",            monto:2000000,    estado:"Pagado", cert:true},
+  {desc:"Honorarios Profesionales",    tipo:"Factura", ndoc:"187",           fecha:"2026-05-12", razon:"LUCHETTI JULIETA",       monto:800000,     estado:"Pagado"},
+  {desc:"Honorarios Profesionales",    tipo:"Factura", ndoc:"24",            fecha:"2026-05-12", razon:"SALENGO LANGO LAUTARO",  monto:1000000,    estado:"Pagado"},
+  {desc:"2do Adelanto cert. nro 1",    tipo:"Recibo",  ndoc:"Recibo #2",    fecha:"2026-05-12", razon:"ESTUDIO 866",            monto:2000000,    estado:"Pagado", cert:true},
+  {desc:"Flete Materiales",            tipo:"Factura", ndoc:"371",           fecha:"2026-05-12", razon:"FIASCHE MIGUEL ANGEL",   monto:120000,     estado:"Pagado"},
+  {desc:"Honorarios Profesionales",    tipo:"Factura", ndoc:"63",            fecha:"2026-05-12", razon:"ARAOZ FLORENCIA",        monto:600000,     estado:"Pagado"},
+  {desc:"Material Corralón",           tipo:"Factura", ndoc:"5181",          fecha:"2026-05-13", razon:"RUVOLI",                 monto:378000.50,  estado:"Pagado"},
+  {desc:"Puertas",                     tipo:"Factura", ndoc:"188215",        fecha:"2026-05-13", razon:"GALVYLAN",               monto:630023.46,  estado:"Pagado"},
+  {desc:"Sanitarios",                  tipo:"Factura", ndoc:"881",           fecha:"2026-05-13", razon:"SANITARIOS ZABALA",      monto:476724,     estado:"Pagado"},
+  {desc:"Materiales Durlock",          tipo:"Factura", ndoc:"72338",         fecha:"2026-05-18", razon:"CENTRO SEC",             monto:2706740.64, estado:"Pagado"},
+  {desc:"Materiales Eléctricos",       tipo:"Factura", ndoc:"10069",         fecha:"2026-05-18", razon:"BRUSER",                 monto:2963331.66, estado:"Pagado"},
+  {desc:"Vidrios",                     tipo:"Factura", ndoc:"215",           fecha:"2026-05-18", razon:"JORGE ALARCON",          monto:450000,     estado:"Pagado"},
+  {desc:"Certificado nro 1",           tipo:"Recibo",  ndoc:"Recibo #3",    fecha:"2026-05-20", razon:"ESTUDIO 866",            monto:4312000,    estado:"Pagado", cert:true},
+  {desc:"Artefactos de Iluminación",   tipo:"Factura", ndoc:"20037",         fecha:"2026-05-23", razon:"COPILAN",                monto:1036084.80, estado:"Pagado"},
+  {desc:"Piso Flotante SPC",           tipo:"Factura", ndoc:"198",           fecha:"2026-05-26", razon:"MONARDES TATIANA",       monto:2314856,    estado:"Pagado"},
+  {desc:"Marquesina",                  tipo:"Factura", ndoc:"146",           fecha:"2026-05-26", razon:"SUAREZ DIEGO ALEJANDRO", monto:1062500,    estado:"Pagado"},
+  {desc:"Maderas",                     tipo:"Factura", ndoc:"16156",         fecha:"2026-05-27", razon:"OESTE MADERAS",          monto:589200,     estado:"Pagado"},
+  {desc:"Pintura",                     tipo:"Factura", ndoc:"13613",         fecha:"2026-05-26", razon:"QUIMTEX EXPRESS",        monto:2275542.58, estado:"Pagado"},
+  {desc:"Certificado nro 2",           tipo:"Recibo",  ndoc:"Recibo #4",    fecha:"2026-05-27", razon:"ESTUDIO 866",            monto:4162000,    estado:"Pagado", cert:true},
+  {desc:"Baterías Emergencia",         tipo:"Factura", ndoc:"630",           fecha:"2026-06-01", razon:"SOTO GONZALO",           monto:230000,     estado:"Pagado"},
+  {desc:"Honorarios Profesionales",    tipo:"Factura", ndoc:"25",            fecha:"2026-06-01", razon:"SALENGO LANGO LAUTARO",  monto:1000000,    estado:"Pagado"},
+  {desc:"Aire Acondicionado",          tipo:"Factura", ndoc:"372",           fecha:"2026-06-01", razon:"BIONDI JAVIER",          monto:1393000,    estado:"Pagado"},
+  {desc:"Honorarios Profesionales",    tipo:"Factura", ndoc:"189",           fecha:"2026-06-01", razon:"LUCHETTI JULIETA",       monto:2000000,    estado:"Pagado"},
+  {desc:"Honorarios Profesionales",    tipo:"Factura", ndoc:"298",           fecha:"2026-06-02", razon:"FERNANDO VALERIANI",     monto:1000000,    estado:"Pagado"},
+  {desc:"Vidrios",                     tipo:"Factura", ndoc:"216",           fecha:"2026-06-02", razon:"JORGE ALARCON",          monto:400000,     estado:"Pagado"},
+  {desc:"Certificado nro 3",           tipo:"Recibo",  ndoc:"RECIBO NRO 5", fecha:"2026-06-03", razon:"ESTUDIO 866",            monto:4625000,    estado:"Pagado", cert:true},
+  {desc:"Maderas",                     tipo:"Factura", ndoc:"7872",          fecha:"2026-06-04", razon:"ALNORA",                 monto:1588466.22, estado:"Pagado"},
+  {desc:"CC Vidrios Alumunio",         tipo:"Factura", ndoc:"3030",          fecha:"2026-06-08", razon:"GUZZINI JORGE RAUL",     monto:200000,     estado:"Pagado"},
+  {desc:"Mano Obra Pintura",           tipo:"Factura", ndoc:"3",             fecha:"2026-06-08", razon:"LUCIANA GIMENEZ",        monto:1957000,    estado:"Pagado"},
+  {desc:"Muebles",                     tipo:"Factura", ndoc:"6",             fecha:"2026-06-09", razon:"JUAN PABLO VALERIANI",   monto:2200000,    estado:"Pagado"},
+  {desc:"Certificado nro 4",           tipo:"Recibo",  ndoc:"RECIBO NRO 6", fecha:"2026-06-09", razon:"ESTUDIO 866",            monto:6039000,    estado:"Pagado", cert:true},
+  {desc:"Sanitarios",                  tipo:"Factura", ndoc:"1102",          fecha:"2026-06-10", razon:"ZABALA",                 monto:43295,      estado:"Pagado"},
+  {desc:"Herrajes",                    tipo:"Factura", ndoc:"9265",          fecha:"2026-06-16", razon:"CASA ALI",               monto:375796.41,  estado:"Pagado"},
+  {desc:"Ventiladores",                tipo:"Factura", ndoc:"4672",          fecha:"2026-06-16", razon:"NOVOHOGAR",              monto:524997,     estado:"Pagado"},
+  {desc:"Materiales Eléctricos",       tipo:"Factura", ndoc:"10215",         fecha:"2026-06-16", razon:"BRUSER",                 monto:83447.05,   estado:"Pagado"},
+  {desc:"Ventiladores",                tipo:"Factura", ndoc:"157849",        fecha:"2026-06-16", razon:"TBC IN",                 monto:1117020.91, estado:"Pagado"},
+  {desc:"Pintura",                     tipo:"Factura", ndoc:"13779",         fecha:"2026-06-16", razon:"QUIMTEX EXPRESS",        monto:866400,     estado:"Pagado"},
+  {desc:"Secamanos",                   tipo:"Factura", ndoc:"33091",         fecha:"2026-06-17", razon:"SK DISTRIBUTORS",        monto:421704,     estado:"Pagado"},
+  {desc:"Certificado nro 5",           tipo:"Recibo",  ndoc:"RECIBO NRO 7", fecha:"2026-06-17", razon:"ESTUDIO 866",            monto:6730000,    estado:"Pagado", cert:true},
+  {desc:"Espejos LED",                 tipo:"Factura", ndoc:"278",           fecha:"2026-06-22", razon:"PERUZZOTTI DAISY YAEL",  monto:235000,     estado:"Pagado"},
+  {desc:"Muebles",                     tipo:"Factura", ndoc:"7",             fecha:"2026-06-22", razon:"JUAN PABLO VALERIANI",   monto:2000000,    estado:"Pagado"},
+  {desc:"Compras ML",                  tipo:"Factura", ndoc:"299",           fecha:"2026-06-22", razon:"FERNANDO VALERIANI",     monto:1651500,    estado:"Pagado"},
+  {desc:"Carteleria",                  tipo:"Factura", ndoc:"26024",         fecha:"2026-06-23", razon:"METALWORK",              monto:127897,     estado:"Pagado"},
+  {desc:"Felpudo",                     tipo:"Factura", ndoc:"1591",          fecha:"2026-06-23", razon:"GOMANORTE",              monto:193600,     estado:"Pagado"},
+  {desc:"Certificado nro 6",           tipo:"Recibo",  ndoc:"RECIBO NRO 8", fecha:"2026-06-24", razon:"ESTUDIO 866",            monto:3543000,    estado:"Pagado", cert:true},
+];
+
+// ════════════════════════════════════════════════════════
+// CONSTANTES DE LA OBRA
+// ════════════════════════════════════════════════════════
+const PRESUP = {
+  total: 89719266.94, base: 80106488.34,
+  sedes: [
+    {n:"Core Indoor",  t:43185807.00, c:"#FF5C33"},
+    {n:"Pilates Hiit", t:18389095.90, c:"#474747"},
+    {n:"Yoga by CORE", t:18531585.44, c:"#9DA5A8"},
+  ]
+};
+const INICIO = new Date("2026-05-11T00:00:00");
+const FIN    = new Date("2026-07-15T00:00:00");
+const DUR    = 65;
+
+let charts = {};
+let tFilter = "";
+let lastSyncTime = null;
+let autoRefreshTimer = null;
+
+// ════════════════════════════════════════════════════════
+// SINCRONIZACIÓN CON GOOGLE SHEETS
+// Funciona desde GitHub Pages (servidor HTTPS) sin problemas de CORS
+// ════════════════════════════════════════════════════════
+async function syncSheet() {
+  showSyncBar("Conectando con Google Sheets…");
+  updateSyncBtn(true);
+
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_TAB)}&t=${Date.now()}`;
+
+  try {
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const text = await res.text();
+    if (!text || text.length < 50) throw new Error("Respuesta vacía");
+
+    const parsed = parseCSV(text);
+    if (!parsed.length) throw new Error(`Sin datos. Verificá que la pestaña se llame "${SHEET_TAB}"`);
+
+    PAGOS = parsed;
+    lastSyncTime = new Date();
+    hideSyncBar();
+    renderAll();
+    updateSyncBtn(false);
+    showToast(`✓ ${PAGOS.length} pagos actualizados · ${lastSyncTime.toLocaleTimeString("es-AR")}`);
+    setSyncLabel(`✓ ${lastSyncTime.toLocaleTimeString("es-AR")}`);
+    scheduleAutoRefresh();
+
+  } catch(e) {
+    hideSyncBar();
+    updateSyncBtn(false);
+    showToast(`⚠ Sin conexión — mostrando datos embebidos`, true);
+    setSyncLabel("⚠ Sin conexión");
+    console.warn("Sync error:", e.message);
+    // Igual renderiza con los datos embebidos
+    renderAll();
+  }
+}
+
+function parseCSV(text) {
+  function parseRow(line) {
+    const cols = []; let cur = "", inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { inQ = !inQ; continue; }
+      if (ch === "," && !inQ) { cols.push(cur.trim()); cur = ""; continue; }
+      cur += ch;
+    }
+    cols.push(cur.trim());
+    return cols;
+  }
+
+  const rows = text.split("\n").filter(l => l.trim());
+  const pagos = [];
+
+  for (const line of rows) {
+    const c = parseRow(line);
+    if (c.length < 8) continue;
+
+    // Columnas: A=0:Desc  B=1:Efectivo  C=2:FactTrans  D=3:#Factura
+    //           E=4:Fecha  F=5:RazonSocial  G=6:#  H=7:Monto  I=8:Pagado
+    const desc     = c[0] || "";
+    const ndoc     = c[3] || "";
+    const fechaRaw = c[4] || "";
+    const razon    = c[5] || "";
+    const montoRaw = c[7] || "";
+    const estadoR  = c[8] || "";
+
+    if (!desc || !fechaRaw || !montoRaw) continue;
+
+    // Parsear fecha dd/mm/yyyy
+    let fecha = null;
+    const m1 = fechaRaw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})$/);
+    const m2 = fechaRaw.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/);
+    if (m1) {
+      let [,d,mo,y] = m1;
+      if (y.length===2) y="20"+y;
+      fecha = `${y}-${mo.padStart(2,"0")}-${d.padStart(2,"0")}`;
+    } else if (m2) {
+      fecha = fechaRaw.slice(0,10);
+    }
+    if (!fecha) continue;
+
+    // Parsear monto (formato argentino: puntos de miles, coma decimal)
+    const montoStr = montoRaw
+      .replace(/\$/g,"").replace(/\s/g,"")
+      .replace(/\.(\d{3})/g,"$1")   // quitar puntos de miles
+      .replace(",",".");                 // coma → punto decimal
+    const monto = parseFloat(montoStr);
+    if (isNaN(monto) || monto <= 0) continue;
+
+    const estado = estadoR.toLowerCase().includes("pagado") ? "Pagado" : "Pendiente";
+    const tipo   = ndoc.toLowerCase().includes("recibo") ? "Recibo" : "Factura";
+    const cert   = desc.toLowerCase().includes("certificado") ||
+                   desc.toLowerCase().includes("adelanto") ||
+                   tipo === "Recibo";
+
+    pagos.push({ desc, tipo, ndoc, fecha, razon, monto, estado, cert });
+  }
+  return pagos;
+}
+
+// ════════════════════════════════════════════════════════
+// AUTO-REFRESH
+// ════════════════════════════════════════════════════════
+function scheduleAutoRefresh() {
+  if (autoRefreshTimer) clearTimeout(autoRefreshTimer);
+  if (AUTO_REFRESH_MIN > 0) {
+    autoRefreshTimer = setTimeout(syncSheet, AUTO_REFRESH_MIN * 60 * 1000);
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════
+const cotiz  = () => parseFloat(document.getElementById("cotiz").value) || 1425;
+const fmtP   = (n,d=0) => n==null?"—":"$ "+n.toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtM   = n => n==null?"—":"$ "+(n/1e6).toFixed(2)+"M";
+const fmtU   = n => n==null?"—":"US$ "+Math.round(n/cotiz()).toLocaleString("es-AR");
+const fmtD   = s => { if(!s)return"—"; const d=new Date(s+"T00:00:00"); return d.toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit",year:"numeric"}); };
+const diasR  = () => Math.max(Math.ceil((FIN-new Date())/864e5),0);
+const totEjec= () => PAGOS.reduce((a,p)=>a+p.monto,0);
+const isCert = p => p.cert || p.tipo==="Recibo";
+const set    = (id,v) => { const e=document.getElementById(id); if(e) e.textContent=v; };
+
+function withAcum(pagos) {
+  let a=0; return pagos.map(p=>(({...p,acum:(a+=p.monto)})));
+}
+
+function teoricoEn(fechaStr) {
+  const d = new Date(fechaStr+"T00:00:00");
+  return Math.min(Math.max((d-INICIO)/864e5,0)/DUR*PRESUP.total, PRESUP.total);
+}
+
+// ════════════════════════════════════════════════════════
+// UI HELPERS
+// ════════════════════════════════════════════════════════
+function showSyncBar(msg) {
+  const b=document.getElementById("sync-bar");
+  b.classList.add("show");
+  document.getElementById("sync-msg").textContent=msg;
+}
+function hideSyncBar() { document.getElementById("sync-bar").classList.remove("show"); }
+function setSyncLabel(msg) {
+  set("sync-label",msg);
+  document.getElementById("hdr-sync").textContent=msg;
+}
+function updateSyncBtn(loading) {
+  const btn=document.getElementById("sync-btn");
+  if(!btn) return;
+  btn.disabled=loading;
+  btn.textContent=loading?"Actualizando…":"⟳ Actualizar datos";
+}
+let toastTimer;
+function showToast(msg, warn=false) {
+  const t=document.getElementById("toast");
+  t.textContent=msg;
+  t.style.borderLeftColor=warn?"var(--warn)":"var(--or)";
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove("show"),4000);
+}
+
+// ════════════════════════════════════════════════════════
+// RENDER PRINCIPAL
+// ════════════════════════════════════════════════════════
+function renderAll() {
+  const T=PRESUP.total, ejec=totEjec();
+  const pctR=ejec/T*100;
+  const hoy=new Date().toISOString().slice(0,10);
+  const teo=teoricoEn(hoy), pctT=teo/T*100;
+  const dev=ejec-teo;
+  const certs=PAGOS.filter(isCert);
+
+  document.getElementById("hfecha").textContent=new Date().toLocaleDateString("es-AR");
+  document.getElementById("hcotiz").textContent=`US$ 1 = $${cotiz().toLocaleString("es-AR")}`;
+  document.getElementById("ftcotiz").textContent=cotiz().toLocaleString("es-AR");
+
+  set("hpct",pctR.toFixed(1)+"%");
+  set("hejec",fmtM(ejec));
+  set("hsaldo",fmtM(T-ejec));
+  set("hlbl-real",fmtM(ejec));
+  set("hlbl-teo","Teórico: "+pctT.toFixed(1)+"%");
+  set("hdias",diasR());
+
+  setTimeout(()=>{
+    document.getElementById("hbar").style.width=Math.min(pctR,100)+"%";
+    document.getElementById("hbar-teo").style.left=Math.min(pctT,100)+"%";
+  },50);
+
+  set("kpresup",fmtM(T));   set("kpresup2",fmtU(T));
+  set("kejec",fmtM(ejec));  set("kejec2",fmtU(ejec));
+  set("ksaldo",fmtM(T-ejec));set("ksaldo2",fmtU(T-ejec));
+  const dEl=document.getElementById("kdesvio");
+  dEl.textContent=(dev>=0?"+":"")+fmtM(dev);
+  dEl.style.color=dev>=0?"var(--ok)":"var(--err)";
+  set("kdesvio2",(dev>=0?"+":"")+((dev/T)*100).toFixed(2)+"% vs teórico");
+  set("kcerts",certs.length);
+  set("kcerts2","Total: "+fmtM(certs.reduce((a,p)=>a+p.monto,0)));
+  set("data-info",`${PAGOS.length} pagos · ${fmtM(ejec)} ejecutado · ${pctR.toFixed(2)}% avance`);
+
+  renderCurva(); renderDonut(pctR); renderTabla();
+  renderAlertas(ejec,pctR,pctT,dev);
+  renderProgSedes(); calcProyeccion();
+}
+
+// ════════════════════════════════════════════════════════
+// CURVA
+// ════════════════════════════════════════════════════════
+function renderCurva() {
+  const modo=document.getElementById("curva-modo").value;
+  const T=PRESUP.total, pA=withAcum(PAGOS);
+  const byDate={};
+  pA.forEach(p=>{ if(!byDate[p.fecha]||byDate[p.fecha]<p.acum) byDate[p.fecha]=p.acum; });
+  const dates=Object.keys(byDate).sort();
+  const toY=v=>modo==="pct"?+(v/T*100).toFixed(2):+(v/1e6).toFixed(2);
+
+  const realData=dates.map(d=>(({x:d,y:toY(byDate[d])})));
+  const teoricoData=[];
+  const s0=new Date(Math.min(new Date(dates[0]+"T00:00:00"),INICIO));
+  for(let dt=new Date(s0);dt<=FIN;dt.setDate(dt.getDate()+3))
+    teoricoData.push({x:dt.toISOString().slice(0,10),y:toY(teoricoEn(dt.toISOString().slice(0,10)))});
+
+  const projData=[];
+  if(realData.length){
+    const rs=parseFloat(document.getElementById("pritmo").value)||3500000;
+    let cur=new Date(dates[dates.length-1]+"T00:00:00"), av=byDate[dates[dates.length-1]];
+    projData.push({x:dates[dates.length-1],y:toY(av)});
+    while(av<T&&cur<=FIN){cur.setDate(cur.getDate()+7);av=Math.min(av+rs,T);projData.push({x:cur.toISOString().slice(0,10),y:toY(av)});}
+  }
+
+  const maxY=modo==="pct"?Math.min(Math.max(...realData.map(d=>d.y))*1.12,100):Math.max(...realData.map(d=>d.y))*1.12;
+  if(charts.curva) charts.curva.destroy();
+  charts.curva=new Chart(document.getElementById("curvaChart").getContext("2d"),{
+    type:"line",
+    data:{datasets:[
+      {label:"Real",data:realData,borderColor:"#FF5C33",backgroundColor:"rgba(255,92,51,.10)",
+        borderWidth:2.5,pointRadius:5,pointBackgroundColor:"#FF5C33",pointBorderColor:"#fff",pointBorderWidth:2,
+        fill:true,tension:0.3,parsing:{xAxisKey:"x",yAxisKey:"y"}},
+      {label:"Teórico",data:teoricoData,borderColor:"#9DA5A8",backgroundColor:"rgba(157,165,168,.05)",
+        borderWidth:1.5,pointRadius:0,fill:true,tension:0,borderDash:[5,4],parsing:{xAxisKey:"x",yAxisKey:"y"}},
+      {label:"Proyección",data:projData,borderColor:"#2EA87A",backgroundColor:"rgba(46,168,122,.06)",
+        borderWidth:2,pointRadius:3,fill:false,tension:0.2,borderDash:[3,3],parsing:{xAxisKey:"x",yAxisKey:"y"}}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+      plugins:{legend:{display:false},tooltip:{backgroundColor:"#333333",
+        callbacks:{label:ctx=>ctx.raw.y==null?"":" "+ctx.dataset.label+": "+ctx.raw.y.toFixed(2)+(modo==="pct"?"%":"M")}}},
+      scales:{
+        x:{type:"time",time:{unit:"day",tooltipFormat:"dd/MM/yyyy",displayFormats:{day:"dd/MM"}},
+           ticks:{font:{size:10},color:"#9DA5A8",maxTicksLimit:9},grid:{color:"rgba(0,0,0,.04)"}},
+        y:{min:0,max:+maxY.toFixed(1),
+           ticks:{font:{size:10},color:"#9DA5A8",callback:v=>modo==="pct"?v+"%":"$"+v+"M"},
+           grid:{color:"rgba(0,0,0,.04)"}}
+      }
+    }
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// DONUT
+// ════════════════════════════════════════════════════════
+function renderDonut(pctR) {
+  set("dpct",pctR.toFixed(1)+"%");
+  if(charts.donut) charts.donut.destroy();
+  charts.donut=new Chart(document.getElementById("donutChart").getContext("2d"),{
+    type:"doughnut",
+    data:{labels:PRESUP.sedes.map(s=>s.n),
+      datasets:[{data:PRESUP.sedes.map(s=>s.t),backgroundColor:PRESUP.sedes.map(s=>s.c),borderWidth:2,borderColor:"#fff",hoverOffset:5}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:"70%",
+      plugins:{legend:{display:false},tooltip:{backgroundColor:"#333",
+        callbacks:{label:ctx=>` ${ctx.label}: ${fmtM(ctx.raw)} (${(ctx.raw/PRESUP.base*100).toFixed(1)}%)`}}}}
+  });
+  document.getElementById("sedelist").innerHTML=PRESUP.sedes.map(s=>`
+    <div class="srow"><span class="sname"><span class="sdot" style="background:${s.c}"></span>${s.n}</span>
+    <span class="sval">${fmtM(s.t)}</span></div>`).join("");
+}
+
+// ════════════════════════════════════════════════════════
+// ALERTAS
+// ════════════════════════════════════════════════════════
+function renderAlertas(ejec,pctR,pctT,dev) {
+  const T=PRESUP.total,saldo=T-ejec,dias=diasR();
+  const al=[];
+  al.push(dev>=0
+    ?{t:"a-ok",icon:"✅",tit:"Obra adelantada al teórico",msg:`Real ${pctR.toFixed(1)}% vs teórico ${pctT.toFixed(1)}%. Desvío positivo ${fmtM(dev)}.`}
+    :{t:"a-err",icon:"🔴",tit:"Obra atrasada respecto al teórico",msg:`Real ${pctR.toFixed(1)}% vs teórico ${pctT.toFixed(1)}%. Recuperar ${fmtM(Math.abs(dev))}.`});
+  al.push(dias<10
+    ?{t:"a-err",icon:"⏰",tit:`${dias} días para el fin programado`,msg:`Saldo: ${fmtM(saldo)} (${((saldo/T)*100).toFixed(1)}%).`}
+    :dias<25
+    ?{t:"a-warn",icon:"⚠️",tit:`Menos de 25 días`,msg:`Fin 15/07/2026. Saldo: ${fmtM(saldo)}.`}
+    :{t:"a-inf",icon:"📅",tit:`${dias} días hasta fin programado`,msg:`Saldo: ${fmtM(saldo)} · ${fmtU(saldo)}`});
+  const certs=PAGOS.filter(isCert);
+  al.push({t:"a-inf",icon:"🧾",tit:`${certs.length} certificados / recibos`,msg:`Total: ${fmtM(certs.reduce((a,p)=>a+p.monto,0))}`});
+  document.getElementById("alerts").innerHTML=al.map(a=>
+    `<div class="alert ${a.t}"><span class="ai">${a.icon}</span><div><strong>${a.tit}</strong>${a.msg}</div></div>`).join("");
+  const rr=ejec/Math.max((new Date()-INICIO)/864e5,1);
+  document.getElementById("mstats").innerHTML=[
+    ["Ritmo diario real",fmtP(rr)+"/día"],
+    ["Ritmo teórico lineal",fmtP(PRESUP.total/DUR)+"/día"],
+    ["N° pagos registrados",PAGOS.length],
+    ["Pago más alto",fmtP(Math.max(...PAGOS.map(p=>p.monto)))],
+    ["Total costo obra (US$)",fmtU(ejec)],
+  ].map(([l,v])=>`<div class="msrow"><span class="msl">${l}</span><span class="msv">${v}</span></div>`).join("");
+}
+
+// ════════════════════════════════════════════════════════
+// TABLA
+// ════════════════════════════════════════════════════════
+function setFilter(f,btn){
+  tFilter=f;
+  document.querySelectorAll(".fbtn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  renderTabla();
+}
+function renderTabla(){
+  const T=PRESUP.total,srch=(document.getElementById("tsearch").value||"").toLowerCase();
+  const pA=withAcum(PAGOS);
+  const filtered=pA.filter(p=>{
+    const ms=!srch||Object.values(p).some(v=>String(v).toLowerCase().includes(srch));
+    let mf=true;
+    if(tFilter==="Recibo") mf=p.tipo==="Recibo";
+    if(tFilter==="Factura") mf=p.tipo==="Factura";
+    if(tFilter==="cert") mf=isCert(p);
+    return ms&&mf;
+  });
+  const tbody=document.getElementById("ptbody");
+  tbody.innerHTML="";
+  filtered.forEach((p,i)=>{
+    const pct=(p.acum/T*100).toFixed(2);
+    const cc=isCert(p)?"ccert":"cfact", ce=p.estado==="Pagado"?"cok":"cwarn";
+    tbody.innerHTML+=`<tr class="${isCert(p)?"rcert":""}">
+      <td class="c" style="color:var(--st);font-size:10px">${i+1}</td>
+      <td style="font-weight:${isCert(p)?700:400}">${p.desc}</td>
+      <td class="c"><span class="chip ${cc}">${p.tipo}</span></td>
+      <td style="color:var(--st);font-size:10px">${p.ndoc}</td>
+      <td style="white-space:nowrap;font-size:11px">${fmtD(p.fecha)}</td>
+      <td style="font-size:11px">${p.razon}</td>
+      <td class="r" style="font-weight:600">${fmtP(p.monto)}</td>
+      <td class="r" style="color:var(--st);font-size:10px">${fmtU(p.monto)}</td>
+      <td class="c" style="min-width:60px;font-size:10px">${pct}%
+        <div class="abar"><div class="abar-f" style="width:${Math.min(pct*1.2,100)}%"></div></div></td>
+      <td class="r" style="font-size:11px;font-variant-numeric:tabular-nums">${fmtP(p.acum)}</td>
+      <td class="c"><span class="chip ${ce}">${p.estado}</span></td>
+    </tr>`;
+  });
+  const totM=filtered.reduce((a,p)=>a+p.monto,0);
+  const lastA=filtered.length?filtered[filtered.length-1].acum:0;
+  set("tfmonto",fmtP(totM)); set("tfusd",fmtU(totM)); set("tfacum",fmtP(lastA));
+  set("tsub",`${filtered.length} de ${pA.length} pagos · ${fmtM(totEjec())} (${(totEjec()/T*100).toFixed(2)}%)`);
+}
+
+// ════════════════════════════════════════════════════════
+// PROG SEDES
+// ════════════════════════════════════════════════════════
+function renderProgSedes(){
+  document.getElementById("progsedes").innerHTML=PRESUP.sedes.map(s=>{
+    const pct=(s.t/PRESUP.total*100).toFixed(1);
+    return `<div class="prog-item">
+      <div class="prog-head"><span style="font-weight:700;color:${s.c};font-size:10px">${s.n}</span>
+      <span style="font-size:10px;color:var(--st)">${pct}% · ${fmtM(s.t)}</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${s.c}"></div></div>
+    </div>`;
+  }).join("");
+}
+
+// ════════════════════════════════════════════════════════
+// PROYECCIÓN
+// ════════════════════════════════════════════════════════
+function applyEsc(){
+  const esc=document.getElementById("pesc").value;
+  const ejec=totEjec(), dias=Math.max((new Date()-INICIO)/864e5,1), rr=ejec/dias*7;
+  const m={opt:rr*1.2,base:rr,cons:rr*0.8,custom:null};
+  if(esc!=="custom") document.getElementById("pritmo").value=Math.round(m[esc]);
+  calcProyeccion();
+}
+function calcProyeccion(){
+  const ejec=totEjec(),saldo=PRESUP.total-ejec;
+  const rs=parseFloat(document.getElementById("pritmo").value)||3500000;
+  const sem=saldo/rs, fe=new Date(); fe.setDate(fe.getDate()+Math.ceil(sem*7));
+  const diff=(fe-FIN)/(864e5*7);
+  set("pfin",fe.toLocaleDateString("es-AR"));
+  set("psem",Math.ceil(sem)+" sem.");
+  const dEl=document.getElementById("pdelta");
+  if(diff<=0){dEl.textContent=Math.abs(Math.round(diff))+" sem. antes ✓";dEl.style.color="var(--ok)";}
+  else{dEl.textContent="+"+Math.ceil(diff)+" sem. de demora";dEl.style.color="var(--or)";}
+  if(charts.proj) charts.proj.destroy();
+  charts.proj=new Chart(document.getElementById("projChart").getContext("2d"),{
+    type:"bar",
+    data:{labels:["Ejecutado","Saldo","Total"],
+      datasets:[{data:[ejec/1e6,saldo/1e6,PRESUP.total/1e6],
+        backgroundColor:["#FF5C33","#9DA5A8","#E8E8E8"],borderRadius:2,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:"y",
+      plugins:{legend:{display:false},tooltip:{backgroundColor:"#333",callbacks:{label:ctx=>" $"+ctx.raw.toFixed(1)+"M"}}},
+      scales:{x:{ticks:{font:{size:9},color:"#9DA5A8",callback:v=>"$"+v+"M"},grid:{color:"rgba(0,0,0,.04)"}},
+               y:{ticks:{font:{size:9},color:"#9DA5A8"},grid:{display:false}}}}
+  });
+  renderCurva();
+}
+
+// ════════════════════════════════════════════════════════
+// EXPORT CSV
+// ════════════════════════════════════════════════════════
+function exportCSV(){
+  const pa=withAcum(PAGOS);
+  const hdr="Descripción,Tipo,N° Doc,Fecha,Razón Social,Monto,Acumulado,% Avance,Estado\n";
+  const rows=pa.map(p=>`"${p.desc}","${p.tipo}","${p.ndoc}","${fmtD(p.fecha)}","${p.razon}",${p.monto.toFixed(2)},${p.acum.toFixed(2)},${(p.acum/PRESUP.total*100).toFixed(2)},"${p.estado}"`).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([hdr+rows],{type:"text/csv;charset=utf-8;"}));
+  a.download="core_martinez_pagos.csv"; a.click();
+}
+
+// ════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════
+document.addEventListener("DOMContentLoaded", () => {
+  setTimeout(() => {
+    renderAll();          // primero muestra datos embebidos
+    syncSheet();          // luego intenta actualizar desde el Sheet
+  }, 150);
+});
+</script>
+</body>
+</html>
